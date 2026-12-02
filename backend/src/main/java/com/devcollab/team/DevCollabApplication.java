@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class TeamApplication {
+public class DevCollabApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(TeamApplication.class, args);
+		SpringApplication.run(DevCollabApplication.class, args);
 	}
 
 }

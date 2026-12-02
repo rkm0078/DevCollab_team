@@ -1,0 +1,9 @@
+.env
+.vscode/
+
+# Java/Maven build output
+**/target/
+
+# IDE files
+.idea/
+*.iml
