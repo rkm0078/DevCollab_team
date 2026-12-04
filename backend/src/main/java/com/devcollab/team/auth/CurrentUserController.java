@@ -7,15 +7,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+// Controller for handling requests related to the currently authenticated user.
+
 @RestController
 @RequestMapping("/api/me")
 public class CurrentUserController {
+
+    // Dependency for CurrentUserController, which is the UserRepository.
 
     private final UserRepository userRepository;
 
     public CurrentUserController(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
+
+    // Endpoint to retrieve the currently authenticated user's information. It uses the Authentication object to get the user's ID and fetches the user details from the UserRepository.
 
     @GetMapping
     public UserResponse currentUser(Authentication authentication) {

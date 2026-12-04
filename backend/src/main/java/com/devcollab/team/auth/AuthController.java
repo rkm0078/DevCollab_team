@@ -11,15 +11,21 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
+// Controller for handling authentication-related endpoints, such as registration and login.
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
+// Constructor for AuthController, which takes an AuthService as a dependency.
 
     private final AuthService authService;
 
     public AuthController(AuthService authService) {
         this.authService = authService;
     }
+
+// Endpoint for user registration. Accepts a RegisterRequest and returns a RegisterResponse.    
 
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {

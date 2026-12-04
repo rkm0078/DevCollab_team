@@ -1,3 +1,4 @@
+# spring:
 spring:
   application:
     name: devcollab
@@ -11,5 +12,23 @@ spring:
   flyway:
     enabled: true
 
+
+# server:
+
 server:
   port: ${SERVER_PORT:8080}
+
+
+#if you want to use Google OAuth2 for authentication, uncomment the following lines and provide your Google client ID and secret in the environment variables GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.
+# spring:
+#   security:
+#     oauth2:
+#       client:
+#         registration:
+#           google:
+#             client-id: ${GOOGLE_CLIENT_ID}
+#             client-secret: ${GOOGLE_CLIENT_SECRET}
+#             scope:
+#               - openid
+#               - profile
+#               - email

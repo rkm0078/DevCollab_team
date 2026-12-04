@@ -12,8 +12,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 
+// Service for handling authentication-related operations, such as user registration and login.
+
+
 @Service
 public class AuthService {
+
+    // Dependencies for AuthService, including UserRepository, PasswordEncoder, and JwtEncoder.
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -24,6 +29,8 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtEncoder = jwtEncoder;
     }
+
+    // Method for user login. Validates the provided credentials and returns a JWT token if successful.
 
     @Transactional(readOnly = true)
     public String login(LoginRequest request) {
@@ -40,6 +47,8 @@ public class AuthService {
                 .build();
         return jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
     }
+
+    // Method for user registration. Creates a new user in the database and returns a RegisterResponse.
 
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
@@ -61,6 +70,8 @@ public class AuthService {
             throw new DuplicateEmailException();
         }
     }
+
+    // Helper method to normalize email addresses by trimming whitespace and converting to lowercase.
 
     static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
