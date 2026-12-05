@@ -21,7 +21,7 @@ public class AuthController {
 
     private final AuthService authService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService) { // The constructor for the AuthController class, which takes an AuthService as a parameter. This allows the controller to delegate authentication-related operations to the AuthService.
         this.authService = authService;
     }
 
