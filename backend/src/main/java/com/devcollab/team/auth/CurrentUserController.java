@@ -31,12 +31,12 @@ public class CurrentUserController {
         } catch (NumberFormatException exception) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
-
+// Fetch the user from the repository using the extracted user ID. If the user is not found, throw an exception indicating invalid credentials.
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
         return new UserResponse(user.getId(), user.getName(), user.getEmail());
     }
-
+// Record to represent the response containing the user's ID, name, and email.
     public record UserResponse(Long id, String name, String email) {
     }
 }

@@ -33,31 +33,31 @@ public class SecurityConfig {
 
     @Bean
     PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder();  // Use BCrypt for password hashing, which is a strong and adaptive hashing algorithm.
     }
 
 // Bean for creating a SecretKey for JWT encoding/decoding. The secret key is retrieved from application properties or defaults to a specified value.
 
     @Bean
-    SecretKey jwtSecretKey(@Value("${security.jwt.secret:devcollab-local-secret-key-change-me-32}") String secret) {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), JWSAlgorithm.HS256.getName());
+    SecretKey jwtSecretKey(@Value("${security.jwt.secret:devcollab-local-secret-key-change-me-32}") String secret) {  
+        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), JWSAlgorithm.HS256.getName());    // Create a SecretKey using the provided secret string, which is used for signing and verifying JWT tokens.
     }
 
 // Bean for creating a JwtEncoder using the provided SecretKey. This is used to encode JWT tokens.
 
     @Bean
     JwtEncoder jwtEncoder(SecretKey jwtSecretKey) {
-        return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSecretKey.getEncoded()));
+        return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSecretKey.getEncoded()));  // Create a JwtEncoder using the provided SecretKey, which is responsible for encoding JWT tokens with the specified signing algorithm.
     }
 
 // Bean for creating a JwtDecoder using the provided SecretKey. This is used to decode and validate JWT tokens.
 
     @Bean
     JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey)
-                .macAlgorithm(MacAlgorithm.HS256)
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey)  // Create a JwtDecoder using the provided SecretKey, which is responsible for decoding and validating JWT tokens.
+                .macAlgorithm(MacAlgorithm.HS256)  // Specify the MAC algorithm to be used for decoding JWT tokens, which should match the algorithm used for encoding.
                 .build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(ISSUER));
+        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(ISSUER));  // Set the JWT validator to ensure that the decoded JWT token has the expected issuer, which is important for validating the authenticity of the token.
         return decoder;
     }
 
@@ -66,11 +66,11 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
-                        .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> { }))
-                .build();
+                .csrf(AbstractHttpConfigurer::disable)  // Disable CSRF protection for the application
+                .authorizeHttpRequests(authorize -> authorize       // Configure authorization rules for HTTP requests
+                        .requestMatchers("/api/auth/register", "/api/auth/login").permitAll() // Allow unauthenticated access to registration and login endpoints
+                        .anyRequest().authenticated())  // Require authentication for all other requests
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> { }))  // Enable JWT-based OAuth2 resource server support
+                .build(); // Build and return the configured SecurityFilterChain
     }
 }

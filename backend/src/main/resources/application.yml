@@ -1,22 +1,24 @@
 # spring:
 spring:
-  application:
+  application:  # The application configuration section for the Spring Boot application.
     name: devcollab
-  datasource:
+  datasource:  # The datasource configuration section for the Spring Boot application.
     url: ${DB_URL:jdbc:postgresql://localhost:5432/devcollab}
     username: ${DB_USERNAME:devcollab}
     password: ${DB_PASSWORD:devcollab}
-  jpa:
-    hibernate:
-      ddl-auto: validate
-  flyway:
-    enabled: true
+  jpa:  # The JPA (Java Persistence API) configuration section for the Spring Boot application.
+    show-sql: true  # Enable SQL query logging to the console for debugging purposes.
+    properties:  # Additional JPA properties for the Spring Boot application.
+    hibernate:   # Hibernate-specific configuration section for the Spring Boot application.
+      ddl-auto: validate  # Validate the database schema against the entity mappings without making any changes to the database.
+  flyway:  # The Flyway configuration section for the Spring Boot application, used for database migrations.
+    enabled: true 
 
 
 # server:
 
-server:
-  port: ${SERVER_PORT:8080}
+server:  # The server configuration section for the Spring Boot application.
+  port: ${SERVER_PORT:8080}  # The port on which the server will listen for incoming requests. It can be set via the SERVER_PORT environment variable, defaulting to 8080 if not provided.
 
 
 #if you want to use Google OAuth2 for authentication, uncomment the following lines and provide your Google client ID and secret in the environment variables GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.

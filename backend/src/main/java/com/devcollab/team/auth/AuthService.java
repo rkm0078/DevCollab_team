@@ -37,7 +37,7 @@ public class AuthService {
         User user = userRepository.findByEmail(normalizeEmail(request.email()))
                 .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPasswordHash()))
                 .orElseThrow(InvalidCredentialsException::new);
-
+// Create a JWT token with the user's ID as the subject, issued at the current time, and expiring in 1 hour.
         Instant issuedAt = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(SecurityConfig.ISSUER)
@@ -58,6 +58,8 @@ public class AuthService {
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new DuplicateEmailException();
         }
+
+        // Create a new User entity with the normalized name, email, and encoded password. Save it to the database and return a RegisterResponse.
 
         User user = new User(normalizedName, normalizedEmail,
                 passwordEncoder.encode(request.password()));
