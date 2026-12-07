@@ -67,7 +67,7 @@ public class SecurityConfig {
     }
 
 // Bean for configuring the security filter chain. It disables CSRF protection, allows unauthenticated access to registration and login endpoints, and requires authentication for all other requests. It also configures JWT-based OAuth2 resource server support.
-
+// The securityFilterChain method configures the security settings for the application, including CSRF protection, CORS settings, authorization rules, and JWT-based OAuth2 resource server support. It returns a SecurityFilterChain that defines how incoming HTTP requests are processed and secured.
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
@@ -80,7 +80,7 @@ public class SecurityConfig {
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> { }))  // Enable JWT-based OAuth2 resource server support
                 .build(); // Build and return the configured SecurityFilterChain
     }
-
+// Bean for configuring CORS (Cross-Origin Resource Sharing) settings. It allows requests from specified origins and configures allowed methods and headers.
     @Bean
     CorsConfigurationSource corsConfigurationSource(
             @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:5174}") String allowedOrigins) {
