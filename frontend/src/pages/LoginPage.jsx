@@ -20,7 +20,8 @@ export default function LoginPage() {
     try {
       await login(email.trim(), password)
       setPassword('')
-      navigate('/dashboard', { replace: true })
+      const destination = location.state?.from?.pathname || '/dashboard'
+navigate(destination, { replace: true })
     } catch (err) {
       setError(
         err.status === 401
