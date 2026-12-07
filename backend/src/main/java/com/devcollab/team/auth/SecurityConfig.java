@@ -17,9 +17,14 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 
 
 // Configuration class for setting up security-related beans and configurations, including password encoding, JWT encoding/decoding, and security filter chain.
@@ -62,15 +67,34 @@ public class SecurityConfig {
     }
 
 // Bean for configuring the security filter chain. It disables CSRF protection, allows unauthenticated access to registration and login endpoints, and requires authentication for all other requests. It also configures JWT-based OAuth2 resource server support.
-
+// The securityFilterChain method configures the security settings for the application, including CSRF protection, CORS settings, authorization rules, and JWT-based OAuth2 resource server support. It returns a SecurityFilterChain that defines how incoming HTTP requests are processed and secured.
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)  // Disable CSRF protection for the application
+                .cors(cors -> { })
                 .authorizeHttpRequests(authorize -> authorize       // Configure authorization rules for HTTP requests
-                        .requestMatchers("/api/auth/register", "/api/auth/login").permitAll() // Allow unauthenticated access to registration and login endpoints
+                        .requestMatchers("/api/auth/register", "/api/auth/login", "/api/health").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())  // Require authentication for all other requests
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> { }))  // Enable JWT-based OAuth2 resource server support
                 .build(); // Build and return the configured SecurityFilterChain
+    }
+// Bean for configuring CORS (Cross-Origin Resource Sharing) settings. It allows requests from specified origins and configures allowed methods and headers.
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:5174}") String allowedOrigins) {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isBlank())
+                .toList());
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setAllowCredentials(false);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 }

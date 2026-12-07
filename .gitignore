@@ -1,4 +1,5 @@
 .env
+.env.example
 .vscode/
 
 # Java/Maven build output
@@ -7,3 +8,4 @@
 # IDE files
 .idea/
 *.iml
+
