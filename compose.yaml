@@ -1,7 +1,8 @@
+# This is a sample Docker Compose file for setting up a PostgreSQL database and a Redis cache.
 services:
   db:
-    image: postgres:17
-    restart: unless-stopped
+    image: postgres:17  
+    restart: unless-stopped # Restart the container unless it's stopped manually
     environment:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password
@@ -9,26 +10,26 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - db_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user"]
+      - db_data:/var/lib/postgresql/data  # Persist database data across container restarts
+    healthcheck:  # Health check to ensure the database is ready to accept connections
+      test: ["CMD-SHELL", "pg_isready -U user"] # Check if PostgreSQL is ready
       interval: 5s
       timeout: 5s
       retries: 5
     
-  redis:
-    image: redis:latest
+  redis: # Redis service configuration
+    image: redis:latest 
     restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
-      - redis_data:/data
+      - redis_data:/data 
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5
     
-volumes:
+volumes: # Define named volumes for data persistence
   db_data:
   redis_data:
