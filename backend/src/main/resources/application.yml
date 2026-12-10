@@ -3,7 +3,7 @@ spring:
   application:  # The application configuration section for the Spring Boot application.
     name: devcollab
   datasource:  # The datasource configuration section for the Spring Boot application.
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/devcollab}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/devcollab}
     username: ${DB_USERNAME:devcollab}
     password: ${DB_PASSWORD:devcollab}
   jpa:  # The JPA (Java Persistence API) configuration section for the Spring Boot application.
