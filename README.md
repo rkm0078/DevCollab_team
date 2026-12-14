@@ -8,7 +8,7 @@ DevCollab started when Rishabh brought together developers he met online. We con
 
 Our goal is to create a workspace where users can manage projects, collaborate with teammates, assign tasks, and communicate in real time.
 
-This is unpaid community learning project.
+This is an unpaid community learning project.
 
 ## Features & Progress
 
