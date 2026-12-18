@@ -1,5 +1,5 @@
 ﻿
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AuthContext } from './AuthContext'
 import { apiRequest } from '../api/http'
 
@@ -8,46 +8,10 @@ const TOKEN_KEY = 'devcollab_token'
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(null)
   const [user, setUser] = useState(null)
-  const [isInitializing, setIsInitializing] = useState(true)
 
-  // Restore an existing session when the application loads.
+  // Remove any token saved by the previous sessionStorage implementation.
   useEffect(() => {
-    let active = true
-
-    async function restoreSession() {
-      const savedToken = sessionStorage.getItem(TOKEN_KEY)
-
-      if (!savedToken) {
-        if (active) setIsInitializing(false)
-        return
-      }
-
-      try {
-        const profile = await apiRequest('/me', {
-          token: savedToken,
-        })
-
-        if (active) {
-          setToken(savedToken)
-          setUser(profile)
-        }
-      } catch {
-        sessionStorage.removeItem(TOKEN_KEY)
-
-        if (active) {
-          setToken(null)
-          setUser(null)
-        }
-      } finally {
-        if (active) setIsInitializing(false)
-      }
-    }
-
-    restoreSession()
-
-    return () => {
-      active = false
-    }
+    sessionStorage.removeItem(TOKEN_KEY)
   }, [])
 
   async function login(email, password) {
@@ -60,22 +24,15 @@ export function AuthProvider({ children }) {
       throw new Error('The server did not return an authentication token.')
     }
 
-    try {
-      const profile = await apiRequest('/me', {
-        token: result.token,
-      })
+    const profile = await apiRequest('/me', {
+      token: result.token,
+    })
 
-      sessionStorage.setItem(TOKEN_KEY, result.token)
-      setToken(result.token)
-      setUser(profile)
+    // Token exists only in React memory.
+    setToken(result.token)
+    setUser(profile)
 
-      return profile
-    } catch (error) {
-      sessionStorage.removeItem(TOKEN_KEY)
-      setToken(null)
-      setUser(null)
-      throw error
-    }
+    return profile
   }
 
   async function register(name, email, password) {
@@ -86,22 +43,18 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
-    sessionStorage.removeItem(TOKEN_KEY)
     setToken(null)
     setUser(null)
   }
 
-  const value = useMemo(
-    () => ({
-      token,
-      user,
-      isInitializing,
-      login,
-      register,
-      logout,
-    }),
-    [token, user, isInitializing],
-  )
+  const value = {
+    token,
+    user,
+    isInitializing: false,
+    login,
+    register,
+    logout,
+  }
 
   return (
     <AuthContext.Provider value={value}>
