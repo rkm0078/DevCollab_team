@@ -21,6 +21,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import com.nimbusds.jose.jwk.OctetSequenceKey;
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import com.nimbusds.jose.proc.SecurityContext;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -52,7 +57,11 @@ public class SecurityConfig {
 
     @Bean
     JwtEncoder jwtEncoder(SecretKey jwtSecretKey) {
-        return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSecretKey.getEncoded()));  // Create a JwtEncoder using the provided SecretKey, which is responsible for encoding JWT tokens with the specified signing algorithm.
+        OctetSequenceKey signingKey = new OctetSequenceKey.Builder(jwtSecretKey.getEncoded())
+                .algorithm(JWSAlgorithm.HS256)
+                .build();
+        JWKSource<SecurityContext> jwkSource = new ImmutableJWKSet<>(new JWKSet(signingKey));
+        return new NimbusJwtEncoder(jwkSource);  // Create a JwtEncoder using the provided HS256 JWK signing key.
     }
 
 // Bean for creating a JwtDecoder using the provided SecretKey. This is used to decode and validate JWT tokens.
@@ -69,12 +78,14 @@ public class SecurityConfig {
 // Bean for configuring the security filter chain. It disables CSRF protection, allows unauthenticated access to registration and login endpoints, and requires authentication for all other requests. It also configures JWT-based OAuth2 resource server support.
 // The securityFilterChain method configures the security settings for the application, including CSRF protection, CORS settings, authorization rules, and JWT-based OAuth2 resource server support. It returns a SecurityFilterChain that defines how incoming HTTP requests are processed and secured.
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            CorsConfigurationSource corsConfigurationSource) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)  // Disable CSRF protection for the application
-                .cors(cors -> { })
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .authorizeHttpRequests(authorize -> authorize       // Configure authorization rules for HTTP requests
-                        .requestMatchers("/api/auth/register", "/api/auth/login", "/api/health").permitAll()
+                        .requestMatchers("/api/auth/**", "/api/health").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())  // Require authentication for all other requests
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> { }))  // Enable JWT-based OAuth2 resource server support
